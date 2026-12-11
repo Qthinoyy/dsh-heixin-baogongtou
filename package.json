@@ -1,6 +1,6 @@
 {
   "name": "dsh-heixin-baogongtou",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "type": "module",
   "description": "督工：记账所有智能体（主会话 + 子代理）的干活进度——阶段、当前工具、静默时长、失败次数、token；定时体检并在卡住时主动报警（走 desktop-kit 的系统通知）。只读观测，不干预 agent 行为。",
   "exports": {

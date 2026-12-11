@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'foreman'
     /** 客户端代码版本：随包版本走。自报时带上，Host 侧就能看出页面跑的是哪一版 */
-    const CLIENT_VERSION = '0.17.0'
+    const CLIENT_VERSION = '0.17.1'
 
     const zh = {
       'panel.title': '黑心包工头',
@@ -41,6 +41,7 @@ window.__ModuleLoader__.load({
       'panel.soundOn': '出声',
       'panel.soundOff': '静音',
       'panel.whipShake': '黑心包工头：抖一下',
+      'panel.waitHost': '等待 Host 就绪（HTTP {status}）—— 插件可能正在重载',
     }
 
     const en = {
@@ -69,6 +70,7 @@ window.__ModuleLoader__.load({
       'panel.soundOn': 'Sound on',
       'panel.soundOff': 'Muted',
       'panel.whipShake': 'Foreman: nudge',
+      'panel.waitHost': 'Waiting for host (HTTP {status}) — the plugin may be reloading',
     }
 
     const fallbackTranslate = (key) => zh[key] ?? key
@@ -234,6 +236,10 @@ window.__ModuleLoader__.load({
       return (route, init) => window.fetch(route, init)
     }
 
+    /**
+     * 读一次状态。404 单独标记：插件重载/宿主重启的那几秒路由不在，
+     * 这不是错误，只该显示"正在等 Host 就绪"，不该红字报错。
+     */
     async function getState() {
       const response = await transportFetch()('api/foreman.state', {
         method: 'GET',
@@ -242,7 +248,9 @@ window.__ModuleLoader__.load({
       })
       const data = await response.json().catch(() => null)
       if (!response.ok || !data || data.ok === false) {
-        throw new Error((data && (data.error || data.message)) || `HTTP ${response.status}`)
+        const error = new Error((data && (data.error || data.message)) || `HTTP ${response.status}`)
+        error.status = response.status
+        throw error
       }
       return data
     }
@@ -352,6 +360,9 @@ window.__ModuleLoader__.load({
       phase: { fontSize: 11, whiteSpace: 'nowrap' },
       meta: { color: 'var(--dsw-alias-label-secondary, #999)', fontSize: 11, whiteSpace: 'nowrap' },
       tour: { color: 'var(--dsw-alias-label-secondary, #999)', fontSize: 11, padding: '4px 10px 8px' },
+      wait: {
+        padding: '6px 10px', fontSize: 11, color: 'var(--dsw-alias-label-secondary, #999)',
+      },
       err: { padding: '8px 10px', color: 'var(--dsw-alias-state-error-primary, #f36)' },
       version: {
         fontSize: 9, opacity: 0.45, letterSpacing: 0.4,
@@ -664,6 +675,8 @@ window.__ModuleLoader__.load({
       }
       const [state, setState] = React.useState(null)
       const [error, setError] = React.useState('')
+      // 等待态（HTTP 404/502 这类路由还没就绪）：用中性样式，不当错误报
+      const [waiting, setWaiting] = React.useState('')
       const [shown, setShown] = React.useState(0)
       const [flash, setFlash] = React.useState('')
       const flashRef = React.useRef ? React.useRef(0) : { current: 0 }
@@ -672,12 +685,18 @@ window.__ModuleLoader__.load({
         let alive = true
         let polls = 0
         let reported = false
+        /** 连续软失败次数：404/502 这类"尚未就绪"不立刻报错，避免重载瞬间吓人 */
+        let softFailures = 0
+        const SOFT_FAILURE_ALERT_AFTER = 5   // 5 次 × 2.5s ≈ 12s 还没起来才提示
+
         const run = async () => {
           try {
             const data = await getState()
             if (!alive) return
             setState(data)
             setError('')
+            setWaiting('')
+            softFailures = 0
             // Host 下发的“抖一下”指令（纯视觉）：seq 变了就放一次动画
             const flash = data && data.flash
             const flashAt = Number(flash && flash.at) || 0
@@ -714,7 +733,19 @@ window.__ModuleLoader__.load({
               void sayHello()
             }
           } catch (e) {
-            if (alive) setError(String(e && e.message ? e.message : e))
+            if (!alive) return
+            const status = Number(e && e.status)
+            const transient = status === 404 || status === 502 || status === 503 || status === 0
+            if (transient) {
+              // 插件正在重载 / 宿主重启：不报错，只累计次数；连续多次才显示等待 Host 就绪
+              softFailures += 1
+              setError('')
+              if (softFailures >= SOFT_FAILURE_ALERT_AFTER) setWaiting(status ? String(status) : '—')
+              return
+            }
+            softFailures = 0
+            setWaiting('')
+            setError(String(e && e.message ? e.message : e))
           }
         }
         void run()
@@ -968,6 +999,8 @@ window.__ModuleLoader__.load({
 
       const body = error
         ? h('div', { style: styles.err }, t('panel.error').replace('{message}', error))
+        : waiting
+          ? h('div', { style: styles.wait }, t('panel.waitHost').replace('{status}', waiting))
         : agents.length === 0
           ? h('div', { style: styles.tour }, t('panel.empty'))
           : agents.slice(0, shown > 0 ? 24 : 6).map((a) => {

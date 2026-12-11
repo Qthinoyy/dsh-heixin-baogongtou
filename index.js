@@ -524,10 +524,13 @@ export function apply(ctx, config) {
         try {
           const graph = clientModules.graph()
           const entries = Array.isArray(graph?.entries) ? graph.entries : []
-          const mine = entries.filter((e) => /foreman/i.test(String(e?.id ?? '')))
+          // 包名可能被改过（dsh-foreman → dsh-gongtou → dsh-heixin-baogongtou），
+          // 不能只按 "foreman" 匹配 id，否则改名后诊断会误报"图里没有条目"。
+          const CLIENT_ID_RE = /foreman|gongtou|baogongtou/i
+          const mine = entries.filter((e) => CLIENT_ID_RE.test(String(e?.id ?? '')))
           lines.push(`模块图 rev=${graph?.rev ?? '?'}，共 ${entries.length} 个客户端模块`)
           if (mine.length === 0) {
-            lines.push('❌ 图里没有 foreman 的客户端条目 —— 说明 dsh.client 声明没被扫到（检查 package.json 的 dsh.client 与 exports["./client"]）')
+            lines.push('❌ 图里没有本插件的客户端条目 —— 说明 dsh.client 声明没被扫到（检查 package.json 的 dsh.client 与 exports["./client"]，以及包名是否与 patch 的 name 一致）')
           } else {
             for (const e of mine) {
               lines.push(`✅ ${e.id}`)
@@ -535,7 +538,7 @@ export function apply(ctx, config) {
               lines.push(`   rev=${String(e.rev ?? '')} immediately=${String(e.immediately)} inject=${JSON.stringify(e.inject ?? [])}`)
             }
             const batches = Array.isArray(graph?.batches) ? graph.batches : []
-            const inBatch = batches.filter((b) => (b?.entries ?? []).some((id) => /foreman/i.test(String(id))))
+            const inBatch = batches.filter((b) => (b?.entries ?? []).some((id) => CLIENT_ID_RE.test(String(id))))
             lines.push(`所在批次：${inBatch.map((b) => `${b.phase}:${String(b.url ?? '').slice(-28)}`).join(' , ') || '（无）'}`)
           }
           // 面板是否真的起来过

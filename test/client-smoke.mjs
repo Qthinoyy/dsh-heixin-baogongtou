@@ -134,6 +134,28 @@ const CASES = [
     },
   },
   {
+    name: 'HTTP 404（插件重载中）→ 不立刻报错，保持安静',
+    props: {},
+    fetch: async () => ({ ok: false, status: 404, json: async () => null }),
+    check: ({ tree }) => {
+      const text = flattenText(tree).join('|')
+      // 首次/前几次 404 属于"路由还没注册"，不该红字吓人
+      assert(!text.includes('读取失败'), `404 不该立刻报错：${text.slice(0, 160)}`)
+    },
+  },
+  {
+    name: 'HTTP 404 连续多次 → 降级为「等待 Host 就绪」提示',
+    props: {},
+    fetch: async () => ({ ok: false, status: 404, json: async () => null }),
+    repeat: 6,
+    check: ({ tree }) => {
+      const text = flattenText(tree).join('|')
+      assert(text.includes('HTTP 404'), `多次失败后应提示状态：${text.slice(0, 200)}`)
+      assert(text.includes('等待 Host 就绪') || text.includes('等待'), `提示文案不对：${text.slice(0, 200)}`)
+      assert(!text.includes('读取失败'), '不该用「读取失败」这种错误措辞')
+    },
+  },
+  {
     name: 'HTTP 401 → 错误分支',
     props: {},
     fetch: async () => ({ ok: false, status: 401, json: async () => null }),
@@ -187,6 +209,16 @@ for (const c of CASES) {
     await flush()
     tree = engine.render(c.props ?? {}) // 等异步 settle 后重渲染，看终态
     await flush()
+    // repeat：连续触发轮询定时器，模拟"404 持续多轮"的场景
+    if (Number(c.repeat) > 1 && typeof timers.lastFn === 'function') {
+      for (let i = 0; i < Number(c.repeat); i += 1) {
+        timers.lastFn()
+        await flush()
+        tree = engine.render(c.props ?? {})
+        await flush()
+      }
+      tree = engine.render(c.props ?? {})
+    }
     if (c.check) c.check({ tree, engine, store: globalThis[STORE_KEY] })
   } catch (e) {
     error = e
