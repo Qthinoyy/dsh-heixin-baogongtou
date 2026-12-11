@@ -21,8 +21,7 @@
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "scripts",
-    "market-entry.json"
+    "scripts"
   ],
   "dsh": {
     "bundle": {

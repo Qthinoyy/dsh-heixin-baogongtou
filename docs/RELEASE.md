@@ -1,137 +1,155 @@
 # 发布与上架步骤
 
-本文是「包工头」（npm 包 `dsh-gongtou`）从本地开发形态到进入 DSH 市场的完整操作单。
-每一步都可以单独重跑，不会产生半成品。
+「包工头」（npm 包 `dsh-gongtou`）从本地开发形态到被社区市场收录的完整操作单。
 
-## 0. 前置条件（一次性）
+> **先说清一件事**：DSH **没有**"提交给官方、由官方审核进内置商店"的通道 —— 官方文档原文是
+> "DSH ships no index source"。实际在用的市场是第三方的 `dshmarket`，它的数据来自社区仓库
+> [`awesome-dsh-plugin`](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)；
+> 被那个仓库收录 = 被市场收录。`npm publish` **不会**被自动索引，它只影响安装速度与下载量排序。
 
-| 条件 | 检查命令 | 说明 |
+## 0. 前置条件
+
+| 条件 | 怎么满足 | 卡点 |
 |---|---|---|
-| npm 账号已登录 | `node scripts/release.mjs whoami` | 未登录会 401；需要 `npm login`（浏览器 + 验证码） |
-| 有 GitHub 仓库 | 打开 `https://github.com/<你>/dsh-gongtou` | 市场的 `url` 字段要用它；没有仓库可以先只发 npm |
-| 认领 scope（可选） | `npm view @<你>/dsh-gongtou` 返回 404 | 用 scoped 名更安全，不会被别人抢注 |
+| npm 已登录 | `node scripts/release.mjs whoami` → 401 就 `npm login` | 需要浏览器 + 验证码 |
+| GitHub 仓库 | 建 `github.com/<你>/dsh-gongtou` 并把本地仓库推上去 | `gh` 本机没装，得网页建仓 |
+| **仓库创建满 1 天** | 建完等一天 | CI 会查仓库年龄，当天提 PR 必挂 |
+| 仓库加 `dsh-plugin` topic | GitHub 仓库 Settings → Topics | 硬门槛，缺了会被打回 |
 
-> **包名不能用 `dsh-foreman` 和 `dsh-baogongtou`**：这两个名字已被他人占用（前者功能还和我们撞车），`npm publish` 会 403。当前用的是 `dsh-gongtou`（已确认可用）。
+> 包名 **不能用** `dsh-foreman`、`dsh-baogongtou`：这两个名字已被他人占用（前者功能还和我们撞车），
+> `npm publish` 会 403。当前用 `dsh-gongtou`（已确认可用）。
 
-## 1. 改包名（scoped 发布时）
+## 1. 建仓库并推送
+
+```bash
+git remote add origin https://github.com/<你>/dsh-gongtou.git
+git push -u origin main
+git tag v0.16.0 && git push --tags
+```
+
+建完后去网页把 topic 加上：`dsh-plugin`（可再加 `deepseek-harness`）。
+
+## 2. 改包名（只有要用 scoped 名发布时才需要）
 
 ```bash
 npm run release:prepare -- --name=@<你的npm名>/dsh-gongtou --github=<你的GitHub名>
 ```
 
-它会做三件事：
+做三件事：
 
 1. 备份 `package.json` / `cordis.patch.yml` / `client.js` / `index.js` 到 `.release-backup/`；
-2. 把包名写到「必须跟包名一致」的 5 个位置（package.json 的 `name`、patch 的 `name`、client 的模块 id、index 的 3 处 `clientModules` 查询）；
-3. 用 `--github` 生成 `repository` / `homepage` / `bugs`。
+2. 把包名写到「必须跟包名一致」的 5 处（package.json `name`、patch `name`、client 模块 id、
+   index 里 3 处 `clientModules` 查询）；
+3. 按 `--github` 生成 `repository` / `homepage` / `bugs`。
 
-**不会动**：CSS keyframes 名（`dsh-foreman-shake` 等）、`localStorage` key（`dsh-foreman.panel-pos`）、临时日志名 —— 这些是运行时标识，改了会让用户已保存的面板位置丢失。
+**不会动** CSS keyframes 名、`localStorage` key（`dsh-foreman.panel-pos`）、临时日志名 ——
+这些是运行时标识，改了会丢用户已保存的面板位置。
 
-只想看会改什么：加 `--dry-run`。
+只看会改什么：加 `--dry-run`。如果就用 `dsh-gongtou` 这个名字发布，**跳过本节和最后一节**。
 
-## 2. 校验（改名后必须跑一次）
+## 3. 校验
 
 ```bash
 npm run release:check
 ```
 
-依次执行：
+跑 9 组测试 + 上架审计（`plugin_audit` CLI），必须 0 阻塞。任何一项失败都是非 0 退出。
 
-- 9 组测试（i18n / 账本 / UI 桥 / 客户端抗崩 / 鞭子交互 / 拖拽 / 集成 / 鞭身动力学 / 模糊）；
-- 上架审计（调用 `plugin_audit` 的 CLI）—— 必须 0 阻塞。
-
-任何一项失败都会以非 0 退出，不要继续。
-
-## 3. 打包
+## 4. 打包
 
 ```bash
 npm run release:pack
 ```
 
-输出：
+给出 16 个文件的清单（应不含 `test/`、`node_modules/`、`.map`）、`.tgz` 与 **sha256**。
 
-- 打包清单（应为 16 个文件、约 157 KiB，且**不含** `test/`、`node_modules/`、`.map`）；
-- `.tgz` 文件名与 **sha256**（发给别人安装时可用 `file:` 指定并核对哈希）。
-
-本地验证装包：
-
-```bash
-npm install -g ./dsh-gongtou-0.16.0.tgz     # 或解包看内容
-```
-
-## 4. 发布到 npm
+## 5. 发布到 npm（可选，但建议）
 
 ```bash
 npm publish dsh-gongtou-0.16.0.tgz
+npm access public dsh-gongtou        # scoped 包必须显式公开
+npm view dsh-gongtou version         # 核对
 ```
 
-- 首次发布用 tarball 或 `npm publish`（在包目录里）都可以；
-- 发布后设置公开：`npm access public dsh-gongtou`（scoped 包默认私有，必须显式公开，否则别人装不到）；
-- 核对：`npm view dsh-gongtou version` 与 `npm view dsh-gongtou dist.tarball`。
+> 注意：收录**不依赖** npm，`dshmarket` 也会从 GitHub tarball 安装。
+> 如果只想被收录、不想发 npm，可以只做第 6 步，并在条目里给 `tarball`。
 
-## 5. 还原本地开发形态（重要）
+## 6. 提 PR 进社区市场（真正的"上架"）
+
+### 6.1 准备条目文件
+
+仓库里 `docs/awesome-entry.yml` 是现成模板，**只有 4 个键**，复制后改值即可：
+
+```yaml
+url: https://github.com/<你>/dsh-gongtou
+name: <你>/dsh-gongtou
+category: tools
+description:
+  en: Tracks every agent's progress (phase, current tool, idle time, failures, tokens), reports stalled agents, and can inject a reminder into a stuck agent.
+  zh: 记录所有智能体（主会话与子代理）的进度——阶段、当前工具、静默时长、失败次数与 token；卡住时告警，并可向该智能体注入一条提醒。
+```
+
+字段约束（来自 `awesome-dsh-plugin/contributing.md`，违反会被 CI 或维护者打回）：
+
+| 规则 | 说明 |
+|---|---|
+| 文件名 | `data/plugins/<owner>__<repo>.yml`，必须能由 `url` 推出同一 slug |
+| `url` | 只能是 `https://github.com/owner/repo` 形状 |
+| `description.en` | **必填**、单行、以句号结尾；值里含 `": "` 时整行加引号 |
+| `category` | 从枚举里选最贴合的：`agi ui usage theme model identity session memory tools wsl browser vision voice docs skill workflow git notify dev security remote market fun` |
+| `icon` | 可选；必须是 GitHub 托管的**位图**（png/jpg/jpeg/webp），**不收 SVG**、不收第三方图床 |
+| `tarball` | 可选；必须是 GitHub Release 上的 `https` `.tgz` |
+| `npm:` 字段 | **禁止手写**（会自动从 registry 采集，写了被校验拒） |
+| 注释 | **不要写**（YAML 里不要出现 `#` 说明） |
+| 一个 PR | 最多 3 条条目 |
+
+### 6.2 提 PR
+
+1. fork `awesome-dsh-plugin/awesome-dsh-plugin`；
+2. 新增 `data/plugins/<owner>__<repo>.yml`（内容用 6.1 的模板）；
+3. 提 PR，标题写清新增的插件名；
+4. CI 依次检查：条目数 ≤3 → 从你仓库 `package.json` 读 `dsh.bundle` → 仓库满 1 天 → awesome-lint 与站点构建；
+5. 绿了之后维护者人工读源码（核对描述与实现是否一致、是否真实可跑、是否重复），合并后次日自动进市场。
+
+### 6.3 截图（可选、推荐）
+
+在自己仓库放 `screenshots.json`（与 `package.json` 同目录）：
+
+```json
+["assets/screenshot-1.png", "assets/screenshot-2.png"]
+```
+
+1–8 张；相对路径不得以 `/` 开头或含 `..`；用绝对 URL 则必须 GitHub 托管的 https。
+不声明的话市场会从 README 自动抽图。
+
+## 7. 还原本地开发形态（做了第 2 步才需要）
 
 ```bash
 npm run release:restore
 ```
 
-把 4 个文件从 `.release-backup/` 还原，让 `package.json` 回到 `dsh-gongtou`（开发名），
-否则你本机 profile 的 `link:` 会指向一个不存在的包名，**DSH 下次启动会加载不到这个插件**。
+否则本机 profile 的 `link:` 会指向不存在的包名，**DSH 下次启动加载不到这个插件**。
 
-> 如果发布名就是 `dsh-gongtou`（不换 scope），第 1 步和第 5 步可以跳过。
-
-## 6. 进市场
-
-### 6.1 准备条目
-
-仓库里已带 `market-entry.json` 模板，填好这几项：
-
-| 字段 | 必填 | 要求 |
-|---|---|---|
-| `name` | 是 | 插件显示名（市场里唯一） |
-| `url` | 是 | `https://` 开头的仓库或主页地址 |
-| `category` | 是 | 分类（如 `monitoring` / `productivity`） |
-| `screenshots` | 否 | 最多 6 条，**每条必须 `https://`**；建议 16:9 |
-| `npm` | 否 | npm 包名，市场据此安装 |
-| `description` | 否 | 字符串，或 `{ zh, en }` 双语对象 |
-
-截图建议直接放仓库：`https://raw.githubusercontent.com/<你>/dsh-gongtou/main/docs/preview.svg`
-（SVG 能用，但不少市场只渲染 PNG/JPG，稳妥起见再导一张 PNG）。
-
-### 6.2 提交
-
-按调研结论，市场条目走「向市场仓库提一条条目」的方式：把 `market-entry.json` 的内容
-按市场仓库的格式并入其索引文件，然后提 PR。**具体仓库地址与字段名以市场仓库当前 README 为准**
-（本文不写死，避免过期误导）。
-
-### 6.3 审核与展示
-
-- 包内 `locale/*.json` 的 `meta.title/description/detail` 决定列表与详情页文案，中英各一份；
-- 详情页展示 `meta.detail` 指向的 Markdown（中文 `docs/DETAIL.md`、英文 `docs/DETAIL.en.md`）；
-- 详情图要求 **640×300**，`docs/preview.svg` 已按此尺寸绘制。
-
-## 7. 发布后自检
+## 8. 发布后自检
 
 ```bash
-# 装回本机（模拟用户）
-npm install -g dsh-gongtou
-# 在 DSH 里启用后
-foreman status          # 应输出「包工头：N 个 agent…」
+foreman status        # 应输出「包工头：N 个 agent…」
 ```
 
-检查清单：
-
-- [ ] `plugin_audit` 对发布包目录仍报「可以上架」
-- [ ] 面板标题显示「包工头」，语言切英文后显示 `Foreman`
-- [ ] 点行能甩鞭、能拖面板、重启后位置还在
+- [ ] `plugin_audit` 对包目录仍报「可以上架」
+- [ ] 面板标题「包工头」，切英文显示 `Foreman`
+- [ ] 点行甩鞭、拖面板、重启后位置还在
 - [ ] `engines.dsh` 与目标 DSH 版本兼容（当前 `>=0.2.2-rc.5 <0.3.0`）
 
 ## 附：常见失败
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `npm publish` 403 | 包名被别人占用 | 换名（`--name`）或改用 scoped 名 |
-| `npm publish` 402 | scoped 包未付费/未公开 | `npm access public <pkg>` |
-| 装完插件不加载 | tarball 里 `dsh.bundle.patch` 指向的文件缺失 | 跑 `npm run release:manifest` 看清单 |
+| `npm publish` 403 | 包名被别人占用 | `--name` 换 scoped 名 |
+| `npm publish` 402 | scoped 包未公开 | `npm access public <pkg>` |
+| PR CI 红：仓库太新 | 仓库创建不满 1 天 | 等一天 |
+| PR CI 红：找不到 bundle | `package.json` 没写 `dsh.bundle.patch` | 本项目已写，注意别被改名脚本破坏 |
+| PR 被人工打回 | 描述与代码不符 / 纯聚合包 / 依赖指向别人 | 描述逐条对照实现改 |
+| 装完插件不加载 | tarball 里 patch 文件缺失 | `npm run release:manifest` 看清单 |
 | 市场详情页空白 | `meta.detail` 指向的文件不在包里 | 同上 |
-| 本机 profile 启动报找不到 bundle | 忘了第 5 步还原 | `npm run release:restore` |
+| 本机 profile 启动报找不到 bundle | 忘了第 7 步还原 | `npm run release:restore` |
