@@ -1,4 +1,4 @@
-# dsh-foreman —— 智能体进度黑心包工头
+# 黑心包工头（dsh-heixin-baogongtou）—— 智能体进度监控
 
 盯住所有智能体（主会话 + 子代理）在干什么：**谁在跑、当前在用什么工具、多久没动静、失败几次、烧了多少 token、是不是卡住了**。卡住时主动报警。
 
@@ -9,14 +9,14 @@
 ```bash
 # profile 目录下加依赖并安装（本地开发用 link:）
 # C:\Users\<你>\.dsh\profiles\desktop\package.json
-"dsh-foreman": "link:D:/agentWork/dsh-foreman"
+"dsh-heixin-baogongtou": "link:D:/agentWork/dsh-foreman"
 ```
 
 ```bash
 pnpm install
 ```
 
-再把 `dsh-foreman` 加进 `dsh.profile.bundles`，重启 DSH 生效。
+再把 `dsh-heixin-baogongtou` 加进 `dsh.profile.bundles`，重启 DSH 生效。
 也可以用 `plugin_manager` 在「设置 → 插件」里启用/停用，无需改文件。
 
 ## 两个用法
@@ -126,7 +126,7 @@ ab1f2a2c   子代理 d1 · ⚠卡住        静默 3m41s
 ```yaml
 - insert:
     - id: foreman
-      name: 'dsh-foreman'
+      name: 'dsh-heixin-baogongtou'
       config:
         enabled: true
         watchIntervalMs: 5000
