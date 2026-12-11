@@ -1,5 +1,11 @@
 # 黑心包工头（dsh-heixin-baogongtou）—— 智能体进度监控
 
+[![npm](https://img.shields.io/npm/v/dsh-heixin-baogongtou)](https://www.npmjs.com/package/dsh-heixin-baogongtou)
+
+```bash
+npm i -g dsh-heixin-baogongtou   # 或装进 DSH profile
+```
+
 盯住所有智能体（主会话 + 子代理）在干什么：**谁在跑、当前在用什么工具、多久没动静、失败几次、烧了多少 token、是不是卡住了**。卡住时主动报警。
 
 只读观测，不干预任何 agent 的行为。
