@@ -164,7 +164,7 @@ await test('agent/disposed 触发「子代理完成」通知（复用 log 通道
   emit(handlers, 'session/event', { id: 'sess-hhhh-8888' }, { type: 'tool/result', data: { message: {} } })
   emit(handlers, 'agent/disposed', { agent: agentOf('sess-hhhh-8888', { origin: 'subagent' }) })
   await new Promise((r) => setTimeout(r, 10))
-  const hit = warnings.filter((w) => w.includes('包工头：子代理完成'))
+  const hit = warnings.filter((w) => w.includes('黑心包工头：子代理完成'))
   assert.equal(hit.length, 1, `应恰好通知一次（实际日志 ${warnings.length} 条）`)
   assert.ok(hit[0].includes('sess-hhh'), '正文应带 id 前 8 位')
   assert.ok(hit[0].includes('工具 1 次（失败 0）'))
@@ -176,7 +176,7 @@ await test('主会话结束走「会话结束」标题', async () => {
   emit(handlers, 'agent/created', { agent: agentOf('sess-main-0001') })
   emit(handlers, 'agent/disposed', { agent: agentOf('sess-main-0001') })
   await new Promise((r) => setTimeout(r, 10))
-  assert.equal(warnings.filter((w) => w.includes('包工头：会话结束')).length, 1)
+  assert.equal(warnings.filter((w) => w.includes('黑心包工头：会话结束')).length, 1)
 })
 
 await test('endAlertMinMs 太高时不发结束通知', async () => {
@@ -194,7 +194,7 @@ await test('alertOnEnd:false（默认）时结束不通知', async () => {
   emit(handlers, 'agent/created', { agent: agentOf('sess-llll-7777', { origin: 'subagent' }) })
   emit(handlers, 'agent/disposed', { agent: agentOf('sess-llll-7777', { origin: 'subagent' }) })
   await new Promise((r) => setTimeout(r, 10))
-  assert.equal(warnings.filter((w) => w.includes('包工头：')).length, 0)
+  assert.equal(warnings.filter((w) => w.includes('黑心包工头：')).length, 0)
 })
 
 await test('detail 显示回合耗时与工具平均耗时', async () => {
@@ -222,7 +222,7 @@ await test('结束通知走 toast 通道（装了 notify 工具时真的调 noti
   emit(handlers, 'agent/disposed', { agent: agentOf('sess-mmmm-6666', { origin: 'subagent' }) })
   await new Promise((r) => setTimeout(r, 10))
   assert.equal(calls.length, 1)
-  assert.equal(calls[0].title, '包工头：子代理完成')
+  assert.equal(calls[0].title, '黑心包工头：子代理完成')
   assert.ok(calls[0].body.includes('sess-mmm'), '正文应带 id 前 8 位')
 })
 
@@ -234,7 +234,7 @@ await test('畸形事件不抛异常（fail-open）', async () => {
   emit(handlers, 'agent/created', undefined)
   emit(handlers, 'agent/assistant-stream', undefined)
   const out = await foreman(tools).execute({ action: 'status' })
-  assert.match(out.text, /包工头：/)
+  assert.match(out.text, /黑心包工头：/)
 })
 
 await test('UI 桥：有 connection 时注册 state/hello 路由，status 报告接口就绪', async () => {
@@ -280,13 +280,13 @@ const preStep = (handlers) => handlers.get('agent/pre-step')
 const baseEnter = (messages = []) => async () => ({ kind: 'enter', messages })
 const userMsg = (text) => ({ id: `u-${Math.random()}`, role: 'user', content: [{ type: 'text', text }], source: { kind: 'user' } })
 
-await test('nudge：给排队后，该 agent 的下一次 pre-step 会多一条【包工头】消息', async () => {
+await test('nudge：给排队后，该 agent 的下一次 pre-step 会多一条【黑心包工头】消息', async () => {
   const { ctx, tools, handlers } = mkCtx()
   apply(ctx, {})
   emit(handlers, 'agent/created', { agent: agentOf('sess-nnnn-1111') })
   const queued = await foreman(tools).execute({ action: 'nudge', id: 'sess-nnnn' })
   assert.match(queued.text, /已给/)
-  assert.match(queued.text, /【包工头】/)
+  assert.match(queued.text, /【黑心包工头】/)
 
   const decision = await preStep(handlers)({ agent: { id: 'sess-nnnn-1111' } }, baseEnter([userMsg('干活')]))
   assert.equal(decision.kind, 'enter')
@@ -294,7 +294,7 @@ await test('nudge：给排队后，该 agent 的下一次 pre-step 会多一条�
   const injected = decision.messages[1]
   assert.equal(injected.role, 'user')
   assert.equal(injected.source.kind, 'user')
-  assert.match(injected.content[0].text, /【包工头】/)
+  assert.match(injected.content[0].text, /【黑心包工头】/)
   assert.match(injected.id, /^foreman-nudge-/)
 
   const detail = await foreman(tools).execute({ action: 'detail', id: 'sess-nnnn' })

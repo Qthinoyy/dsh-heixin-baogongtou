@@ -1,5 +1,5 @@
 /**
- * 包工头账本 · 随机化模糊测试（fuzz）
+ * 黑心包工头账本 · 随机化模糊测试（fuzz）
  *
  * 目标：找出崩溃（throw）与不变式破坏（phase 非法 / 数值字段为负、NaN、Infinity）。
  * 只 import ../lib/ledger.js 里的纯函数，不修改插件源码；单文件、零依赖。
@@ -895,7 +895,7 @@ for (const a of AGG.values()) {
 const failedTests = new Set([...AGG.values()].map((a) => a.test))
 const rows = [...AGG.values()]
 
-console.log('包工头账本模糊测试 (test/fuzz-ledger.mjs)')
+console.log('黑心包工头账本模糊测试 (test/fuzz-ledger.mjs)')
 console.log(`  被测 lib/ledger.js: md5=${LIB_MD5}  ${LIB_SRC.length}B`)
 console.log(`  种子 seed = ${SEED} (0x${SEED.toString(16)})  ·  node ${process.version}`)
 console.log(`  用例数: ${SUITE.length}  ·  通过: ${SUITE.length - failedTests.size}  ·  失败: ${failedTests.size}`)

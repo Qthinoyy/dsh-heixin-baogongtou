@@ -2,7 +2,7 @@
 # 判卡阈值按需调：toolStallMs 要大于最慢工具的正常耗时（edge_dom_batch 上限 130s）。
 - insert:
     - id: foreman
-      name: 'dsh-gongtou'
+      name: 'dsh-heixin-baogongtou'
       config:
         enabled: true
         watchIntervalMs: 5000

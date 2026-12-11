@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PKG_FILE = join(ROOT, 'package.json')
-const DEV_NAME = 'dsh-gongtou'
+const DEV_NAME = 'dsh-heixin-baogongtou'
 
 const c = {
   dim: (s) => `\x1b[2m${s}\x1b[0m`,

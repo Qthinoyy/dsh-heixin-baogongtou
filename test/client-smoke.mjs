@@ -111,7 +111,7 @@ const CASES = [
     name: 'props.t 缺失（走 fallback 字典）',
     props: {},
     fetch: async () => json(normalState()),
-    check: ({ tree }) => assert(flattenText(tree).join('|').includes('包工头'), 'fallback 中文字典未生效'),
+    check: ({ tree }) => assert(flattenText(tree).join('|').includes('黑心包工头'), 'fallback 中文字典未生效'),
   },
   {
     name: 'props.t 返回 undefined',
@@ -233,7 +233,7 @@ await record('折叠状态：全局存储创建 + 折叠/展开读写一致', as
   assert(store.collapsed === true, 'header 点击后全局 collapsed 应为 true')
   const pill = engine.render({})
   assert(pill.props.style.borderRadius === 999, '折叠后应渲染 pill')
-  assert(flattenText(pill).join('|').includes('包工头'), 'pill 缺少标题')
+  assert(flattenText(pill).join('|').includes('黑心包工头'), 'pill 缺少标题')
   assert(/在跑|卡住/.test(flattenText(pill).join('|')), 'pill 缺少计数回读')
   assert(typeof pill.props.onClick === 'function', 'pill 应可点击')
   pill.props.onClick() // 第 2 次 useCollapsed 的 setter

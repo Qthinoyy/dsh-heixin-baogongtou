@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Foreman",
+    "title": "Ruthless Foreman",
     "description": "Keeps a ledger of every agent (main session and subagents): phase, current tool, idle time, failures, tokens. Periodically health-checks, alerts on stalls, and can crack a whip (inject a nudge into that agent). Local only, no network, never changes agent behaviour.",
     "detail": "docs/DETAIL.en.md"
   }

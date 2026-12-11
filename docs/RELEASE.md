@@ -1,6 +1,6 @@
 # 发布与上架步骤
 
-「包工头」（npm 包 `dsh-gongtou`）从本地开发形态到被社区市场收录的完整操作单。
+「黑心包工头」（npm 包 `dsh-gongtou`）从本地开发形态到被社区市场收录的完整操作单。
 
 > **先说清一件事**：DSH **没有**"提交给官方、由官方审核进内置商店"的通道 —— 官方文档原文是
 > "DSH ships no index source"。实际在用的市场是第三方的 `dshmarket`，它的数据来自社区仓库
@@ -133,11 +133,11 @@ npm run release:restore
 ## 8. 发布后自检
 
 ```bash
-foreman status        # 应输出「包工头：N 个 agent…」
+foreman status        # 应输出「黑心包工头：N 个 agent…」
 ```
 
 - [ ] `plugin_audit` 对包目录仍报「可以上架」
-- [ ] 面板标题「包工头」，切英文显示 `Foreman`
+- [ ] 面板标题「黑心包工头」，切英文显示 `Ruthless Foreman`
 - [ ] 点行甩鞭、拖面板、重启后位置还在
 - [ ] `engines.dsh` 与目标 DSH 版本兼容（当前 `>=0.2.2-rc.5 <0.3.0`）
 

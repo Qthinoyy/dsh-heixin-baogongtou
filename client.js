@@ -6,17 +6,17 @@
  * 同源读取即可——与回收站插件同一条路。
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-gongtou',
+  id: 'dsh-heixin-baogongtou',
   factory(require) {
     const React = require('react')
     const h = React.createElement
 
     const NS = 'foreman'
     /** 客户端代码版本：随包版本走。自报时带上，Host 侧就能看出页面跑的是哪一版 */
-    const CLIENT_VERSION = '0.16.0'
+    const CLIENT_VERSION = '0.17.0'
 
     const zh = {
-      'panel.title': '包工头',
+      'panel.title': '黑心包工头',
       'panel.running': '在跑 {n}',
       'panel.stalled': '卡住 {n}',
       'panel.idle': '空闲 {n}',
@@ -30,7 +30,7 @@ window.__ModuleLoader__.load({
       'panel.tools': '工具',
       'panel.now': '正在跑',
       'panel.hint': '点击标题收起/展开',
-      'panel.whipHint': '点这一行抽它一鞭（插一条【包工头】消息让它汇报状态）',
+      'panel.whipHint': '点这一行抽它一鞭（插一条【黑心包工头】消息让它汇报状态）',
       'panel.whipOk': '已抽 1 鞭 · 它下个步骤会收到',
       'panel.whipFail': '抽鞭失败：{message}',
       'panel.whipPending': '已排队',
@@ -40,7 +40,7 @@ window.__ModuleLoader__.load({
       'panel.whipAny': '任意一行都能点：卡住的真抽，没卡的听个响',
       'panel.soundOn': '出声',
       'panel.soundOff': '静音',
-      'panel.whipShake': '包工头：抖一下',
+      'panel.whipShake': '黑心包工头：抖一下',
     }
 
     const en = {

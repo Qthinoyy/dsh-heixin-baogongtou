@@ -1,5 +1,5 @@
 /**
- * dsh-foreman —— 智能体进度包工头
+ * dsh-foreman —— 智能体进度黑心包工头
  *
  * 干三件事：
  * 1. 记账：把 agent 生命周期事件折成「谁在跑、当前工具、多久没动、失败几次、token 用量」
@@ -182,7 +182,7 @@ export function apply(ctx, config) {
     const where = rec?.currentTool ? `，正在跑 ${rec.currentTool}` : ''
     const times = rec ? `回合 ${rec.turn}/${rec.step}` : ''
     return [
-      `【包工头】你已经有 ${silent} 没有新进展（阶段：${phase}${where}${times ? `，${times}` : ''}）。`,
+      `【黑心包工头】你已经有 ${silent} 没有新进展（阶段：${phase}${where}${times ? `，${times}` : ''}）。`,
       '先停下来，用一两句话说清：现在在做什么、卡在哪里、下一步打算怎么做。',
       '如果被阻塞（缺权限/缺信息/工具一直失败）就直接说出来，不要继续重复无效操作。',
     ].join('')
@@ -194,7 +194,7 @@ export function apply(ctx, config) {
    * 要等那一次返回才会落地，这不是 bug，是 pre-step 的语义。
    */
   const queueNudge = (rawId, customText) => {
-    if (!cfg.enabled || !cfg.allowNudge) return { ok: false, error: '包工头鞭子已关闭（allowNudge: false 或插件停用）' }
+    if (!cfg.enabled || !cfg.allowNudge) return { ok: false, error: '黑心包工头鞭子已关闭（allowNudge: false 或插件停用）' }
     const wanted = String(rawId ?? '').trim()
     if (!wanted) return { ok: false, error: '需要 id（可只给前 8 位）' }
     const hit = [...records.values()].find((r) => r.id === wanted || r.label === wanted || r.id.startsWith(wanted))
@@ -264,7 +264,7 @@ export function apply(ctx, config) {
       stall.kind === 'tool-hung'
         ? `工具 ${stall.tool || rec.currentTool || '?'} 已 ${fmtDur(stall.age)} 没有结果`
         : `已 ${fmtDur(stall.age)} 没有新的输出或事件`
-    const title = `包工头：${which}${kindLabel}`
+    const title = `黑心包工头：${which}${kindLabel}`
     const body = `${detail}（回合 ${rec.turn}/${rec.step}）`
     return sendNotice(title, body)
   }
@@ -462,7 +462,7 @@ export function apply(ctx, config) {
         const lines = []
         try {
           const baseline = typeof clientModules.artifactBaseline === 'function'
-            ? clientModules.artifactBaseline('dsh-gongtou')
+            ? clientModules.artifactBaseline('dsh-heixin-baogongtou')
             : undefined
           let current = null
           try {
@@ -475,7 +475,7 @@ export function apply(ctx, config) {
           lines.push(`当前文件=${current ? `mtime=${Math.round(current.mtimeMs)} size=${current.size}` : '读不到'}`)
           const stale = baseline && current && (Math.abs(baseline.mtimeMs - current.mtimeMs) > 1 || baseline.size !== current.size)
           lines.push(stale ? '→ 模块图是旧的（文件已变但图没更新）' : '→ 模块图与文件一致')
-          const rev = typeof clientModules.rebuilt === 'function' ? clientModules.rebuilt('dsh-gongtou') : undefined
+          const rev = typeof clientModules.rebuilt === 'function' ? clientModules.rebuilt('dsh-heixin-baogongtou') : undefined
           lines.push(`已调用 rebuilt()，返回 rev=${String(rev ?? 'undefined')}`)
         } catch (error) {
           lines.push(`失败：${String(error?.message ?? error)}`)
@@ -549,7 +549,7 @@ export function apply(ctx, config) {
           lines.push(stats.uiHellos > 0
             ? `面板自报：${stats.uiHellos} 次，最近 ${fmtDur(now - stats.uiLastAt)} 前，客户端版本=${stats.uiVersion ?? '?'}，UA=${String(stats.uiLastUa ?? '?').slice(0, 48)}`
             : '面板自报：0 次（模块还没在页面里执行）')
-          const path = typeof clientModules.clientPath === 'function' ? clientModules.clientPath('dsh-gongtou') : undefined
+          const path = typeof clientModules.clientPath === 'function' ? clientModules.clientPath('dsh-heixin-baogongtou') : undefined
           lines.push(`bundle 路径：${path ?? '（未知）'}`)
         } catch (error) {
           lines.push(`读模块图失败：${String(error?.message ?? error)}`)

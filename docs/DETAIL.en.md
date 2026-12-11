@@ -1,6 +1,6 @@
-# Foreman: agent progress supervision
+# Ruthless Foreman: agent progress supervision
 
-![Foreman preview](preview.svg)
+![Ruthless Foreman preview](preview.svg)
 
 ## Usage
 

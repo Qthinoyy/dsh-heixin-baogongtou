@@ -1,4 +1,4 @@
-/** 单测：包工头账本纯逻辑 */
+/** 单测：黑心包工头账本纯逻辑 */
 import assert from 'node:assert/strict'
 import {
   newRecord,
@@ -271,14 +271,14 @@ test('formatEndNotice：标题按来源区分，正文带计数与 token', () =>
   sub.tokensIn = 1200
   sub.tokensOut = 300
   const notice = formatEndNotice(sub, 65_000)
-  assert.equal(notice.title, '包工头：子代理完成')
+  assert.equal(notice.title, '黑心包工头：子代理完成')
   assert.match(notice.body, /^abcdefgh 跑了 1m5s/)
   assert.ok(notice.body.includes('工具 7 次（失败 1）'))
   assert.ok(notice.body.includes('LLM 9 次'))
   assert.ok(notice.body.includes('token 1200↑/300↓'))
   const main = newRecord({ id: 'zzzzzzzz-9', now: 0 })
   main.endedAt = 2000
-  assert.equal(formatEndNotice(main, 2000).title, '包工头：会话结束')
+  assert.equal(formatEndNotice(main, 2000).title, '黑心包工头：会话结束')
 })
 
 test('verbose 状态行附上平均回合耗时（非 verbose 不带）', () => {

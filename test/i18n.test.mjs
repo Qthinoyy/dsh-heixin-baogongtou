@@ -101,7 +101,7 @@ test('中文记录行保持原措辞（不因 i18n 改动回归失败）', () =>
 
 test('英文状态表：表头与行都是英文', () => {
   const out = formatStatus([rec()], { hideEnded: true }, Date.now(), { lang: 'en' })
-  assert(/^Foreman:/.test(out), `表头不是英文：${out.split('\n')[0]}`)
+  assert(/^Ruthless Foreman:/.test(out), `表头不是英文：${out.split('\n')[0]}`)
   assert(!CJK.test(out.replace(PRODUCT_NAME, '')), `状态表还有中文：${out}`)
 })
 
@@ -110,7 +110,7 @@ test('英文结束通知：标题与正文都是英文', () => {
   r.ended = true
   r.endedAt = Date.now()
   const notice = formatEndNotice(r, Date.now(), { lang: 'en' })
-  assert(/Foreman/.test(notice.title), notice.title)
+  assert(/Ruthless Foreman/.test(notice.title), notice.title)
   assert(/ran for/.test(notice.body), notice.body)
   assert(!CJK.test(notice.title.replace(PRODUCT_NAME, '')), notice.title)
 })
