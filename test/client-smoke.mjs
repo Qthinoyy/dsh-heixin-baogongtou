@@ -144,15 +144,35 @@ const CASES = [
     },
   },
   {
-    name: 'HTTP 404 连续多次 → 降级为「等待 Host 就绪」提示',
+    name: '启动阶段一直 404 → 显示「正在连接 Host…」而不是报错',
     props: {},
     fetch: async () => ({ ok: false, status: 404, json: async () => null }),
     repeat: 6,
     check: ({ tree }) => {
       const text = flattenText(tree).join('|')
-      assert(text.includes('HTTP 404'), `多次失败后应提示状态：${text.slice(0, 200)}`)
-      assert(text.includes('等待 Host 就绪') || text.includes('等待'), `提示文案不对：${text.slice(0, 200)}`)
+      assert(text.includes('正在连接'), `启动阶段应显示正在连接：${text.slice(0, 200)}`)
       assert(!text.includes('读取失败'), '不该用「读取失败」这种错误措辞')
+    },
+  },
+  {
+    name: '先连上后断开 → 多次 404 才提示「等待 Host 就绪」',
+    props: {},
+    // 第 1 次成功，之后持续 404，模拟"跑着跑着插件被重载"
+    fetch: (() => {
+      let n = 0
+      return async () => {
+        n += 1
+        if (n === 1) return { ok: true, status: 200, json: async () => ({ ok: true, counts: { total: 0, active: 0, stalled: 0 }, agents: [] }) }
+        return { ok: false, status: 404, json: async () => null }
+      }
+    })(),
+    repeat: 7,
+    check: ({ tree }) => {
+      const text = flattenText(tree).join('|')
+      assert(text.includes('等待 Host 就绪'), `断开后应提示等待 Host 就绪：${text.slice(0, 220)}`)
+      assert(text.includes('404'), `应带上状态码：${text.slice(0, 220)}`)
+      assert(!text.includes('读取失败'), '不该用「读取失败」这种错误措辞')
+      assert(!text.includes('正在连接'), '已经连上过，不该再显示"正在连接"')
     },
   },
   {

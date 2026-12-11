@@ -41,6 +41,9 @@ import {
 export const name = 'foreman'
 export const inject = ['tools']
 
+const BRIDGE_RETRY_MS = 500
+const BRIDGE_MAX_ATTEMPTS = 120  // ≈60 秒：足够等启动期服务就绪
+
 export const DEFAULTS = {
   enabled: true,
   watchIntervalMs: 5000,
@@ -542,6 +545,7 @@ export function apply(ctx, config) {
             lines.push(`所在批次：${inBatch.map((b) => `${b.phase}:${String(b.url ?? '').slice(-28)}`).join(' , ') || '（无）'}`)
           }
           // 面板是否真的起来过
+          lines.push(`HTTP 桥重试：已尝试 ${bridgeAttempts} 次${bridgeLastError ? `，最近错误=${bridgeLastError}` : ''}`)
           lines.push(bridge.available
             ? `HTTP 桥：已注册 ${JSON.stringify(bridge.registered ?? [])}${(bridge.failed ?? []).length ? ` 失败=${JSON.stringify(bridge.failed)}` : ''}`
             : 'HTTP 桥：未注册')
@@ -638,9 +642,12 @@ export function apply(ctx, config) {
     }
   }
 
-  const bridge = (() => {
-    try {
-      return registerUiRoutes(ctx, {
+  /**
+   * UI 桥：connection 服务在启动时不一定已就绪。
+   * 之前只在 apply() 时试一次，拿不到就永久 available:false —— 表现为
+   * 「启动 DSH 后面板一直 404，手动重载插件才恢复」。现在改成重试注册。
+   */
+  const bridgeHooks = {
         getSnapshot: snapshot,
         onNudge: (body) => queueNudge(body?.id, body?.text),
         onTrace: (body) => {
@@ -656,17 +663,50 @@ export function apply(ctx, config) {
           stats.uiLastUa = info.ua
           uiLog(`HELLO #${stats.uiHellos} ua=${String(info.ua).slice(0, 60)}`)
         },
-      })
+  }
+
+  let bridge = { available: false, registered: [], failed: ['尚未尝试'], dispose() {} }
+  let bridgeAttempts = 0
+  let bridgeTimer = null
+  let bridgeLastError = ''
+
+  const tryBridge = () => {
+    if (bridge.available) return true
+    bridgeAttempts += 1
+    let next
+    try {
+      next = registerUiRoutes(ctx, bridgeHooks)
     } catch (error) {
-      logger?.warn?.(`foreman: ui bridge failed: ${error?.message ?? error}`)
-      return { available: false, registered: [], failed: [String(error?.message ?? error)], dispose() {} }
+      next = { available: false, registered: [], failed: [String(error?.message ?? error)], dispose() {} }
+      bridgeLastError = String(error?.message ?? error)
     }
-  })()
+    bridge = next
+    if (next.available) {
+      if (bridgeTimer) clearInterval(bridgeTimer)
+      bridgeTimer = null
+      logger?.info?.(`foreman: UI 桥已注册（第 ${bridgeAttempts} 次尝试）`)
+      return true
+    }
+    // 未就绪：0.5s 后重试，最多 120 次（约 1 分钟）；之后仍失败才放弃并留日志
+    if (!bridgeTimer && bridgeAttempts < BRIDGE_MAX_ATTEMPTS) {
+      bridgeTimer = setInterval(() => {
+        if (tryBridge() || bridgeAttempts >= BRIDGE_MAX_ATTEMPTS) {
+          if (bridgeTimer) clearInterval(bridgeTimer)
+          bridgeTimer = null
+          if (!bridge.available) logger?.warn?.(`foreman: UI 桥注册失败（已试 ${bridgeAttempts} 次）：${(bridge.failed ?? []).join('; ')}`)
+        }
+      }, BRIDGE_RETRY_MS)
+      if (bridgeTimer && typeof bridgeTimer.unref === 'function') bridgeTimer.unref()
+    }
+    return false
+  }
+  tryBridge()
 
   // 插件卸载时清定时器
   if (typeof ctx.effect === 'function') {
     safe(() => ctx.effect(() => () => {
       if (timer) clearInterval(timer)
+      if (bridgeTimer) clearInterval(bridgeTimer)
       try {
         disposeTool?.()
       } catch {

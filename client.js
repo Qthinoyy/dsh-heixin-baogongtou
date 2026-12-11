@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'foreman'
     /** 客户端代码版本：随包版本走。自报时带上，Host 侧就能看出页面跑的是哪一版 */
-    const CLIENT_VERSION = '0.17.1'
+    const CLIENT_VERSION = '0.17.2'
 
     const zh = {
       'panel.title': '黑心包工头',
@@ -42,6 +42,7 @@ window.__ModuleLoader__.load({
       'panel.soundOff': '静音',
       'panel.whipShake': '黑心包工头：抖一下',
       'panel.waitHost': '等待 Host 就绪（HTTP {status}）—— 插件可能正在重载',
+      'panel.connecting': '正在连接 Host…',
     }
 
     const en = {
@@ -71,6 +72,7 @@ window.__ModuleLoader__.load({
       'panel.soundOff': 'Muted',
       'panel.whipShake': 'Foreman: nudge',
       'panel.waitHost': 'Waiting for host (HTTP {status}) — the plugin may be reloading',
+      'panel.connecting': 'Connecting to host…',
     }
 
     const fallbackTranslate = (key) => zh[key] ?? key
@@ -687,6 +689,7 @@ window.__ModuleLoader__.load({
         let reported = false
         /** 连续软失败次数：404/502 这类"尚未就绪"不立刻报错，避免重载瞬间吓人 */
         let softFailures = 0
+        let everOk = false
         const SOFT_FAILURE_ALERT_AFTER = 5   // 5 次 × 2.5s ≈ 12s 还没起来才提示
 
         const run = async () => {
@@ -697,6 +700,7 @@ window.__ModuleLoader__.load({
             setError('')
             setWaiting('')
             softFailures = 0
+            everOk = true
             // Host 下发的“抖一下”指令（纯视觉）：seq 变了就放一次动画
             const flash = data && data.flash
             const flashAt = Number(flash && flash.at) || 0
@@ -737,10 +741,15 @@ window.__ModuleLoader__.load({
             const status = Number(e && e.status)
             const transient = status === 404 || status === 502 || status === 503 || status === 0
             if (transient) {
-              // 插件正在重载 / 宿主重启：不报错，只累计次数；连续多次才显示等待 Host 就绪
+              // 插件正在重载 / 宿主重启：不报错，只累计次数
               softFailures += 1
               setError('')
-              if (softFailures >= SOFT_FAILURE_ALERT_AFTER) setWaiting(status ? String(status) : '—')
+              if (!everOk) {
+                // 启动阶段：还没连上过，直接显示正在连接（不装死，也不报错）
+                setWaiting('startup')
+              } else if (softFailures >= SOFT_FAILURE_ALERT_AFTER) {
+                setWaiting(status ? String(status) : '—')
+              }
               return
             }
             softFailures = 0
@@ -1000,7 +1009,9 @@ window.__ModuleLoader__.load({
       const body = error
         ? h('div', { style: styles.err }, t('panel.error').replace('{message}', error))
         : waiting
-          ? h('div', { style: styles.wait }, t('panel.waitHost').replace('{status}', waiting))
+          ? h('div', { style: styles.wait }, waiting === 'startup'
+            ? t('panel.connecting')
+            : t('panel.waitHost').replace('{status}', waiting))
         : agents.length === 0
           ? h('div', { style: styles.tour }, t('panel.empty'))
           : agents.slice(0, shown > 0 ? 24 : 6).map((a) => {

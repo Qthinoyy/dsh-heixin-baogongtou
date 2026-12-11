@@ -268,6 +268,28 @@ await test('UI 桥：面板 hello 后 status 显示「已挂载」', async () =>
   assert.match(out.text, /已挂载（1 次自报/)
 })
 
+await test('UI 桥：connection 晚到会自动注册（修启动顺序问题）', async () => {
+  const { ctx, routes } = mkCtx()
+  let conn = undefined            // 一开始没有 connection（启动早期的真实情况）
+  ctx.get = (k) => (k === 'connection' ? conn : undefined)
+  const carrier = {
+    register({ path, methods, fetch }) {
+      routes.set(path, { methods, fetch })
+      return () => routes.delete(path)
+    },
+  }
+  apply(ctx, {})
+  assert.equal(routes.size, 0, 'connection 未就绪时不该注册')
+
+  conn = { fetch: carrier }        // 服务到位了
+  await new Promise((r) => setTimeout(r, 700))   // 等一次 500ms 重试
+  assert.deepEqual(
+    new Set(routes.keys()),
+    new Set(['/api/foreman.state', '/api/foreman.hello', '/api/foreman.nudge', '/api/foreman.trace']),
+    '重试后应注册全部 4 条路由',
+  )
+})
+
 await test('UI 桥：没有 connection 时降级为「不可用」', async () => {
   const { ctx, tools } = mkCtx()
   apply(ctx, {})
