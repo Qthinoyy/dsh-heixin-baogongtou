@@ -9,8 +9,9 @@ import vm from 'node:vm'
 export const timers = { setCalls: 0, clearCalls: 0, nextId: 0, live: new Set(), lastFn: null }
 
 export function installFakeTimers() {
-  globalThis.setInterval = (fn) => {
+  globalThis.setInterval = (fn, delay) => {
     timers.setCalls += 1
+    timers.lastDelay = delay
     const id = ++timers.nextId
     timers.live.add(id)
     timers.lastFn = fn

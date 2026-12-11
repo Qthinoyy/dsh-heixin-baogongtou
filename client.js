@@ -13,7 +13,9 @@ window.__ModuleLoader__.load({
 
     const NS = 'foreman'
     /** 客户端代码版本：随包版本走。自报时带上，Host 侧就能看出页面跑的是哪一版 */
-    const CLIENT_VERSION = '0.17.2'
+    const CLIENT_VERSION = '0.17.3'
+    const POLL_INTERVAL_MS = 1500     // 前台轮询间隔
+    const POLL_HIDDEN_MS = 8000       // 后台轮询间隔
 
     const zh = {
       'panel.title': '黑心包工头',
@@ -758,8 +760,43 @@ window.__ModuleLoader__.load({
           }
         }
         void run()
-        const timer = setInterval(() => { void run() }, 2500)
-        return () => { alive = false; clearInterval(timer) }
+        /**
+         * 轮询节奏（只用 setInterval/clearInterval，便于单测用假定时器验证）：
+         *  · 可见时 1.5s 一次（平均刷新延迟 0.75s、最坏 1.5s）
+         *  · 页面在后台时降到 8s（不打扰、省资源）
+         *  · 重新回到前台：立刻补一次并恢复 1.5s
+         */
+        const isHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
+        let timer = null
+        const startTimer = (delay) => {
+          if (timer) clearInterval(timer)
+          timer = setInterval(() => { void run() }, delay)
+          if (timer && typeof timer.unref === 'function') timer.unref()
+        }
+        // 挂载时就按当前可见性选间隔（后台打开的面板不该高频轮询）
+        startTimer(isHidden() ? POLL_HIDDEN_MS : POLL_INTERVAL_MS)
+
+        const onVisibility = () => {
+          if (!alive) return
+          if (isHidden()) {
+            startTimer(POLL_HIDDEN_MS)
+            return
+          }
+          // 切回前台：立刻刷新一次，再恢复前台节奏
+          void run()
+          startTimer(POLL_INTERVAL_MS)
+        }
+        if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+          document.addEventListener('visibilitychange', onVisibility)
+        }
+        const cleanup = () => {
+          if (timer) clearInterval(timer)
+          timer = null
+          if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+            document.removeEventListener('visibilitychange', onVisibility)
+          }
+        }
+        return () => { alive = false; cleanup() }
       }, [])
 
       const [uiState, patchUi] = useCollapsed()

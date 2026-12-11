@@ -249,6 +249,46 @@ for (const c of CASES) {
   })
 }
 
+/* ------------------------------------------------------------- 轮询节奏 */
+
+await record('轮询间隔 1.5s（切会话后平均 0.75s 内刷新）', async () => {
+  resetTimers()
+  const { engine } = makeEnv(async () => json(normalState()))
+  engine.render({})
+  await flush()
+  assert(timers.lastDelay === 1500, `前台轮询间隔应为 1500ms，实际 ${timers.lastDelay}`)
+  engine.unmount()
+  await flush(2)
+})
+
+await record('页面在后台时轮询降频到 8s', async () => {
+  // 模拟 document.visibilityState === 'hidden'
+  const prevDoc = globalThis.document
+  globalThis.document = {
+    visibilityState: 'hidden',
+    addEventListener() {},
+    removeEventListener() {},
+  }
+  let engine = null
+  try {
+    resetTimers()
+    const env = makeEnv(async () => json(normalState()))
+    engine = env.engine
+    engine.render({})
+    await flush()
+    assert(timers.lastDelay === 8000, `后台轮询间隔应为 8000ms，实际 ${timers.lastDelay}`)
+  } finally {
+    try {
+      if (engine) engine.unmount()
+      await flush(2)
+    } catch {
+      /* ignore */
+    }
+    if (prevDoc === undefined) delete globalThis.document
+    else globalThis.document = prevDoc
+  }
+})
+
 /* ------------------------------------------------------- 卸载清理 + 折叠状态 */
 await record('卸载清理：cleanup 调 clearInterval 并移除全局监听', async () => {
   resetTimers()

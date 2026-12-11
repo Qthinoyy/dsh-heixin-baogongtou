@@ -97,7 +97,7 @@ export function apply(ctx, config) {
   const cfg = normalizeConfig(config)
   const logger = ctx.logger ?? console
   const records = new Map()
-  const stats = { alerts: 0, stallsSeen: 0, endNotices: 0, uiHellos: 0, uiLastAt: 0, uiStateReqs: 0, nudgesQueued: 0, nudgesDelivered: 0, flashSeq: 0, stateWithFlash: 0, traces: 0, traceRing: [], clientLocale: null, instId: Math.random().toString(36).slice(2, 7) }
+  const stats = { alerts: 0, stallsSeen: 0, endNotices: 0, uiHellos: 0, uiLastAt: 0, uiStateReqs: 0, nudgesQueued: 0, nudgesDelivered: 0, flashSeq: 0, stateWithFlash: 0, traces: 0, traceRing: [], clientLocale: null, stateMsRing: [], stateGapRing: [], lastStateAt: 0, instId: Math.random().toString(36).slice(2, 7) }
 
   /** 当前输出语言：配置 > 面板上报的界面语言 > 系统语言。
    *  必须在任何事件处理器之前定义：agent/disposed 会在 apply 期间就可能触发。 */
@@ -550,6 +550,19 @@ export function apply(ctx, config) {
             ? `HTTP 桥：已注册 ${JSON.stringify(bridge.registered ?? [])}${(bridge.failed ?? []).length ? ` 失败=${JSON.stringify(bridge.failed)}` : ''}`
             : 'HTTP 桥：未注册')
           lines.push(`实例=${stats.instId}  state 请求累计：${stats.uiStateReqs ?? 0} 次（其中带 flash：${stats.stateWithFlash ?? 0}）`)
+          const pct = (list, q) => {
+            if (!list.length) return 0
+            const sorted = [...list].sort((a, b) => a - b)
+            return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))]
+          }
+          if ((stats.stateMsRing ?? []).length) {
+            const ms = stats.stateMsRing
+            lines.push(`快照耗时：p50=${pct(ms, 0.5)}ms  p95=${pct(ms, 0.95)}ms  最大=${Math.max(...ms)}ms  （样本 ${ms.length}）`)
+          }
+          if ((stats.stateGapRing ?? []).length) {
+            const gaps = stats.stateGapRing
+            lines.push(`轮询间隔：p50=${pct(gaps, 0.5)}ms  p95=${pct(gaps, 0.95)}ms  最小=${Math.min(...gaps)}ms  （样本 ${gaps.length}）`)
+          }
           lines.push(`最后一次 flash（本实例）：${lastFlash ? `seq=${lastFlash.seq} id=${String(lastFlash.id).slice(0, 8)} by=${lastFlash.by}` : '无'}`)
           lines.push(`客户端回执：${stats.traces} 条`)
           for (const item of stats.traceRing) lines.push(`  · ${fmtDur(now - item.at)} 前 [${item.kind}] ${item.detail}`)
@@ -594,8 +607,14 @@ export function apply(ctx, config) {
   // ---------- UI 桥：把账本暴露给客户端面板 ----------
   const snapshot = () => {
     const now = Date.now()
+    const startedAt = Date.now()
     stats.uiStateReqs = (stats.uiStateReqs ?? 0) + 1
     if (lastFlash) stats.stateWithFlash += 1
+    if (stats.lastStateAt) {
+      stats.stateGapRing.push(startedAt - stats.lastStateAt)
+      if (stats.stateGapRing.length > 40) stats.stateGapRing.shift()
+    }
+    stats.lastStateAt = startedAt
     if (stats.uiStateReqs === 1 || stats.uiStateReqs % 20 === 0) uiLog(`state req #${stats.uiStateReqs} agents=${records.size}`)
     const all = [...records.values()]
     const agents = all
@@ -623,7 +642,7 @@ export function apply(ctx, config) {
         nudges: r.nudges,
         pendingNudge: pendingNudges.has(r.id),
       }))
-    return {
+    const body = {
       generatedAt: now,
       counts: {
         total: all.length,
@@ -640,6 +659,11 @@ export function apply(ctx, config) {
       nudges: { queued: stats.nudgesQueued, delivered: stats.nudgesDelivered },
       ui: { hellos: stats.uiHellos, lastAt: stats.uiLastAt || null },
     }
+
+    // 记录本次快照生成耗时（面板轮询的"服务端耗时"，用于评估刷新体验）
+    stats.stateMsRing.push(Date.now() - startedAt)
+    if (stats.stateMsRing.length > 40) stats.stateMsRing.shift()
+    return body
   }
 
   /**
