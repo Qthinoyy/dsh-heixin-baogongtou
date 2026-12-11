@@ -12,7 +12,7 @@
 
 改名与上架准备：
 
-- 中文名 **督工 → 黑心包工头**；npm 包名 `dsh-foreman` → **`dsh-gongtou`**（原名已被他人占用，且功能撞车）。
+- 中文名 **督工 → 包工头**；npm 包名 `dsh-foreman` → `dsh-gongtou`（原名已被他人占用，且功能撞车）。
 - 同步 5 处模块 id（package.json / cordis.patch.yml / client.js 的 `__ModuleLoader__.load({id})` / index.js 的 3 处 `clientModules.*` 查询）；CSS keyframes、localStorage key 等运行时标识保持不变，用户已保存的面板位置不会丢。
 - profile 依赖与 `dsh.profile.bundles` 同步到新名。
 - 新增 `scripts/release.mjs`：`whoami / prepare / verify / manifest / pack / restore`，把发布前的改名、测试、审计、打包含成一条可重复的流程（含备份与还原，避免污染本地开发形态）。

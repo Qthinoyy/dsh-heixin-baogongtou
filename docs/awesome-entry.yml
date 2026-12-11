@@ -1,5 +1,5 @@
-url: https://github.com/REPLACE_ME/dsh-gongtou
-name: REPLACE_ME/dsh-gongtou
+url: https://github.com/REPLACE_ME/dsh-heixin-baogongtou
+name: REPLACE_ME/dsh-heixin-baogongtou
 category: tools
 description:
   en: Tracks every agent's progress (phase, current tool, idle time, failures, tokens), reports stalled agents, and can inject a reminder into a stuck agent.

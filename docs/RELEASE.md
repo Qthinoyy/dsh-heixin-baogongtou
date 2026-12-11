@@ -1,6 +1,6 @@
 # 发布与上架步骤
 
-「黑心包工头」（npm 包 `dsh-gongtou`）从本地开发形态到被社区市场收录的完整操作单。
+「黑心包工头」（npm 包 `dsh-heixin-baogongtou`）从本地开发形态到被社区市场收录的完整操作单。
 
 > **先说清一件事**：DSH **没有**"提交给官方、由官方审核进内置商店"的通道 —— 官方文档原文是
 > "DSH ships no index source"。实际在用的市场是第三方的 `dshmarket`，它的数据来自社区仓库
@@ -12,17 +12,17 @@
 | 条件 | 怎么满足 | 卡点 |
 |---|---|---|
 | npm 已登录 | `node scripts/release.mjs whoami` → 401 就 `npm login` | 需要浏览器 + 验证码 |
-| GitHub 仓库 | 建 `github.com/<你>/dsh-gongtou` 并把本地仓库推上去 | `gh` 本机没装，得网页建仓 |
+| GitHub 仓库 | 建 `github.com/<你>/dsh-heixin-baogongtou` 并把本地仓库推上去 | `gh` 本机没装，得网页建仓 |
 | **仓库创建满 1 天** | 建完等一天 | CI 会查仓库年龄，当天提 PR 必挂 |
 | 仓库加 `dsh-plugin` topic | GitHub 仓库 Settings → Topics | 硬门槛，缺了会被打回 |
 
 > 包名 **不能用** `dsh-foreman`、`dsh-baogongtou`：这两个名字已被他人占用（前者功能还和我们撞车），
-> `npm publish` 会 403。当前用 `dsh-gongtou`（已确认可用）。
+> `npm publish` 会 403。当前用 `dsh-heixin-baogongtou`（已确认可用）。
 
 ## 1. 建仓库并推送
 
 ```bash
-git remote add origin https://github.com/<你>/dsh-gongtou.git
+git remote add origin https://github.com/<你>/dsh-heixin-baogongtou.git
 git push -u origin main
 git tag v0.16.0 && git push --tags
 ```
@@ -32,7 +32,7 @@ git tag v0.16.0 && git push --tags
 ## 2. 改包名（只有要用 scoped 名发布时才需要）
 
 ```bash
-npm run release:prepare -- --name=@<你的npm名>/dsh-gongtou --github=<你的GitHub名>
+npm run release:prepare -- --name=@<你的npm名>/dsh-heixin-baogongtou --github=<你的GitHub名>
 ```
 
 做三件事：
@@ -45,7 +45,7 @@ npm run release:prepare -- --name=@<你的npm名>/dsh-gongtou --github=<你的Gi
 **不会动** CSS keyframes 名、`localStorage` key（`dsh-foreman.panel-pos`）、临时日志名 ——
 这些是运行时标识，改了会丢用户已保存的面板位置。
 
-只看会改什么：加 `--dry-run`。如果就用 `dsh-gongtou` 这个名字发布，**跳过本节和最后一节**。
+只看会改什么：加 `--dry-run`。如果就用 `dsh-heixin-baogongtou` 这个名字发布，**跳过本节和最后一节**。
 
 ## 3. 校验
 
@@ -66,9 +66,9 @@ npm run release:pack
 ## 5. 发布到 npm（可选，但建议）
 
 ```bash
-npm publish dsh-gongtou-0.16.0.tgz
-npm access public dsh-gongtou        # scoped 包必须显式公开
-npm view dsh-gongtou version         # 核对
+npm publish dsh-heixin-baogongtou-0.16.0.tgz
+npm access public dsh-heixin-baogongtou        # scoped 包必须显式公开
+npm view dsh-heixin-baogongtou version         # 核对
 ```
 
 > 注意：收录**不依赖** npm，`dshmarket` 也会从 GitHub tarball 安装。
@@ -81,8 +81,8 @@ npm view dsh-gongtou version         # 核对
 仓库里 `docs/awesome-entry.yml` 是现成模板，**只有 4 个键**，复制后改值即可：
 
 ```yaml
-url: https://github.com/<你>/dsh-gongtou
-name: <你>/dsh-gongtou
+url: https://github.com/<你>/dsh-heixin-baogongtou
+name: <你>/dsh-heixin-baogongtou
 category: tools
 description:
   en: Tracks every agent's progress (phase, current tool, idle time, failures, tokens), reports stalled agents, and can inject a reminder into a stuck agent.
