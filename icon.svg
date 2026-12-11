@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="foreman">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#20303A"/>
+  <circle cx="32" cy="26" r="9" fill="none" stroke="#7CE0B8" stroke-width="3.4"/>
+  <path d="M32 13v-5M32 39v5M19 26h-5M45 26h5" stroke="#7CE0B8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M22 50h20" stroke="#8FB4FF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M27 45h10" stroke="#8FB4FF" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="32" cy="26" r="3" fill="#8FB4FF"/>
+</svg>

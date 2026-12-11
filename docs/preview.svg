@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Foreman agent supervision preview">
+  <title>Foreman preview</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171a22"/>
+      <stop offset="1" stop-color="#0f1116"/>
+    </linearGradient>
+    <linearGradient id="whip" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff3b3b"/>
+      <stop offset="1" stop-color="#ffe3dd"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" fill="url(#bg)"/>
+
+  <text x="40" y="54" fill="#f2f4f8" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="26" font-weight="700">督工 Foreman</text>
+  <text x="40" y="82" fill="#9aa3b2" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14">谁在跑 · 谁卡住 · 抽一鞭</text>
+
+  <!-- 面板 -->
+  <rect x="40" y="104" width="360" height="150" rx="12" fill="#20242e" stroke="#323848"/>
+  <circle cx="62" cy="128" r="5" fill="#2ec27e"/>
+  <text x="76" y="133" fill="#e8ebf2" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="14" font-weight="600">督工</text>
+  <text x="120" y="133" fill="#5d6675" font-family="Consolas, monospace" font-size="10">0.14.0</text>
+  <text x="322" y="133" fill="#9aa3b2" font-family="Consolas, monospace" font-size="12">在跑 2</text>
+
+  <line x1="40" y1="146" x2="400" y2="146" stroke="#323848"/>
+  <text x="56" y="170" fill="#cfd6e4" font-family="Consolas, monospace" font-size="12">c8e9abbd</text>
+  <text x="140" y="170" fill="#2ec27e" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12">主会话 · 工具中</text>
+  <text x="330" y="170" fill="#8b94a5" font-family="Consolas, monospace" font-size="11">静默 2s</text>
+
+  <rect x="40" y="180" width="360" height="26" fill="#2a1f22"/>
+  <text x="56" y="198" fill="#ff8fa3" font-family="Consolas, monospace" font-size="12">a3f2d1c0</text>
+  <text x="140" y="198" fill="#ff8fa3" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="12">子代理 · 卡住 4m12s</text>
+  <text x="330" y="198" fill="#ff8fa3" font-family="Consolas, monospace" font-size="11">待抽</text>
+
+  <text x="56" y="232" fill="#8b94a5" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="11">点击任意一行 → 甩鞭；拖动标题栏可移动</text>
+
+  <!-- 鞭子与手 -->
+  <path d="M612 74 C 560 44, 486 58, 436 128" fill="none" stroke="url(#whip)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M612 74 C 560 44, 486 58, 436 128" fill="none" stroke="#2b1d1d" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="436" cy="128" r="9" fill="none" stroke="#ff8a7a" stroke-width="2"/>
+  <rect x="600" y="60" width="26" height="22" rx="9" fill="#4a6cf7" stroke="#15151a" stroke-width="2.4"/>
+  <circle cx="612" cy="71" r="11" fill="#ffcda8" stroke="#15151a" stroke-width="2.4"/>
+  <text x="470" y="42" fill="#ffd166" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="16" font-weight="700">啪！</text>
+</svg>

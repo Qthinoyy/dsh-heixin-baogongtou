@@ -1,0 +1,12 @@
+# foreman bundle patch：把 Host 插件行插入当前 profile 的层栈。
+# 判卡阈值按需调：toolStallMs 要大于最慢工具的正常耗时（edge_dom_batch 上限 130s）。
+- insert:
+    - id: foreman
+      name: 'dsh-gongtou'
+      config:
+        enabled: true
+        watchIntervalMs: 5000
+        toolStallMs: 180000
+        thinkStallMs: 240000
+        alertCooldownMs: 600000
+        alertChannel: toast
