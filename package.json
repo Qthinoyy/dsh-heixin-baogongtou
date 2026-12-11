@@ -55,11 +55,11 @@
   "author": "local",
   "repository": {
     "type": "git",
-    "url": "https://example.invalid/dsh-foreman.git"
+    "url": "git+https://github.com/Qthinoyy/dsh-heixin-baogongtou.git"
   },
-  "homepage": "https://example.invalid/dsh-foreman",
+  "homepage": "https://github.com/Qthinoyy/dsh-heixin-baogongtou",
   "bugs": {
-    "url": "https://example.invalid/dsh-foreman/issues"
+    "url": "https://github.com/Qthinoyy/dsh-heixin-baogongtou/issues"
   },
   "scripts": {
     "test": "node test/i18n.test.mjs && node test/unit-ledger.mjs && node test/unit-ui-bridge.mjs && node test/client-smoke.mjs && node test/client-whip.mjs && node test/drag-panel.mjs && node test/integration.mjs && node test/whip-motion.mjs",
