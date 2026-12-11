@@ -69,6 +69,8 @@
     "release:prepare": "node scripts/release.mjs prepare",
     "release:manifest": "node scripts/release.mjs manifest",
     "release:pack": "node scripts/release.mjs pack",
-    "release:restore": "node scripts/release.mjs restore"
+    "release:restore": "node scripts/release.mjs restore",
+    "release:market": "node scripts/submit-market-pr.mjs",
+    "release:market:dry": "node scripts/submit-market-pr.mjs --dry-run"
   }
 }
