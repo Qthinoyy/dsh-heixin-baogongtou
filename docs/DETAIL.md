@@ -67,7 +67,7 @@ idle ─────────────────────────
 两个进程，且 `api-gateway.md` 明说 Host 的复杂对象不能直接过线。`ctx.remote.*` 只能调用**编译期生成**的 namespace，纯 JS 动态插件无法新增。
 
 ### 为什么走 connection.fetch 而不是 webServer
-`webServer` 的路由在认证层之后仍需自己处理身份；而 `ctx.connection.fetch.register` 是 Harness 给插件用的**带认证 RPC 载体**，客户端 `credentials:'same-origin'` 即可，回收站插件即此路。两条路由：`/api/foreman.state`、`/api/foreman.hello`。
+`webServer` 的路由在认证层之后仍需自己处理身份；而 `ctx.connection.fetch.register` 是 Harness 给插件用的**带认证 RPC 载体**，客户端 `credentials:'same-origin'` 即可，回收站插件即此路。四条路由：`/api/foreman.state`、`/api/foreman.hello`、`/api/foreman.nudge`（点行抽鞭）、`/api/foreman.trace`（客户端回执，排障用）。
 
 ### 自报为什么要「拿到 state 之后再发」
 第一版在组件挂载时立刻 `hello`，结果计数一直是 0：挂载瞬间可能路由还没就绪（404 被静默吞掉），而 hello 只跑一次就再也不发了。改为**首次成功取到 state 之后**再自报，并每 20 次轮询补一次心跳——顺带成了面板存活凭证。

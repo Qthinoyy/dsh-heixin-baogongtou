@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'foreman'
     /** 客户端代码版本：随包版本走。自报时带上，Host 侧就能看出页面跑的是哪一版 */
-    const CLIENT_VERSION = '0.17.7'
+    const CLIENT_VERSION = '0.17.8'
     const POLL_INTERVAL_MS = 1500     // 前台轮询间隔
     const POLL_HIDDEN_MS = 8000       // 后台轮询间隔
 
