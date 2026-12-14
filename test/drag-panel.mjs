@@ -202,6 +202,15 @@ await run('非左键不开始拖拽', async () => {
   assert(!globalThis[STORE_KEY].pos, '右键不该移动面板')
 })
 
+await run('拖到窗口顶部会被挡在标题栏下方（不进入系统拖拽区）', async () => {
+  const engine = await boot()
+  const { card } = await pressDrag(engine, { dx: 0, dy: -700 })
+  const ui = globalThis[STORE_KEY]
+  assert(ui.pos, '应有位置')
+  assert(ui.pos.y >= 44, `y 不能小于顶部安全区 44，实际 ${ui.pos.y}`)
+  assert(card.style.top === `${ui.pos.y}px`, `DOM top 应与状态一致，实际 ${card.style.top}`)
+})
+
 globalThis.addEventListener = realAdd
 globalThis.removeEventListener = realRemove
 

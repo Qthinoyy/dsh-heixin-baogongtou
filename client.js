@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
 
     const NS = 'foreman'
     /** 客户端代码版本：随包版本走。自报时带上，Host 侧就能看出页面跑的是哪一版 */
-    const CLIENT_VERSION = '0.17.3'
+    const CLIENT_VERSION = '0.17.5'
     const POLL_INTERVAL_MS = 1500     // 前台轮询间隔
     const POLL_HIDDEN_MS = 8000       // 后台轮询间隔
 
@@ -107,22 +107,37 @@ window.__ModuleLoader__.load({
         /* 隐私模式/配额满：忽略，位置只在本次会话有效 */
       }
     }
-    /** 夹在视口内，别拖到看不见的地方 */
+    /**
+     * 顶部安全区：窗口标题栏 / 菜单栏（应用·编辑…）是系统的窗口拖拽区，
+     * 面板一旦被拖进这块区域，指针事件会被窗口拖拽吃掉 —— 面板再也拖不动。
+     * 所以位置下限不能是 4，必须让开这段高度。
+     */
+    const TOP_SAFE = 44
+    /** 夹在视口内且避开顶部标题栏，别拖到看不见 / 拖不动的地方 */
     const clampPanelPos = (x, y, w, h) => {
       const vw = typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 1280
       const vh = typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 800
       const pad = 4
-      const maxX = Math.max(pad, vw - Math.max(80, w) - pad)
-      const maxY = Math.max(pad, vh - Math.max(40, h) - pad)
+      const width = Number(w) > 0 ? Number(w) : 312
+      const height = Number(h) > 0 ? Number(h) : 140
+      const minX = pad
+      const maxX = Math.max(minX, vw - Math.min(width, vw - pad * 2) - pad)
+      const minY = TOP_SAFE
+      const maxY = Math.max(minY, vh - Math.min(height, vh - TOP_SAFE - pad) - pad)
       return {
-        x: Math.min(Math.max(pad, Math.round(x)), Math.round(maxX)),
-        y: Math.min(Math.max(pad, Math.round(y)), Math.round(maxY)),
+        x: Math.min(Math.max(minX, Math.round(x)), Math.round(maxX)),
+        y: Math.min(Math.max(minY, Math.round(y)), Math.round(maxY)),
       }
+    }
+    /** 老版本存下的位置可能落在标题栏里（或屏幕外）：读回来先修一次 */
+    const sanitizeStoredPos = (pos) => {
+      if (!pos || typeof pos.x !== 'number' || typeof pos.y !== 'number') return null
+      return clampPanelPos(pos.x, pos.y, 312, 140)
     }
 
     const ui = globalThis[STORE_KEY] ?? (globalThis[STORE_KEY] = { collapsed: false, muted: false, listeners: new Set() })
     // 注意：这里不能预先塞 pos:null，否则 'pos' in ui 恒为 true，永远读不到上次的位置
-    if (!('pos' in ui)) ui.pos = loadPos()
+    if (!('pos' in ui)) ui.pos = sanitizeStoredPos(loadPos())
     function useCollapsed() {
       const [, force] = React.useState(0)
       React.useEffect(() => {
@@ -338,6 +353,8 @@ window.__ModuleLoader__.load({
         boxShadow: '0 18px 48px rgba(0,0,0,.32)',
         color: 'var(--dsw-alias-label-primary, #eee)',
         font: 'inherit', fontSize: 12, overflow: 'visible', // 必须可见：鞭子要飞出卡片
+        // 即便与窗口的拖拽区重叠，指针事件也要落在面板上（否则拖不动）
+        WebkitAppRegion: 'no-drag'
       },
       pill: {
         position: 'fixed', right: 16, bottom: 96, zIndex: 50,
@@ -346,6 +363,7 @@ window.__ModuleLoader__.load({
         background: 'var(--dsw-alias-bg-overlay, #1c1c1e)',
         border: '1px solid var(--dsw-alias-border-l1, rgba(255,255,255,.12))',
         color: 'var(--dsw-alias-label-secondary, #bbb)', font: 'inherit', fontSize: 12,
+        WebkitAppRegion: 'no-drag',
       },
       header: {
         display: 'flex', alignItems: 'center', gap: 8,
