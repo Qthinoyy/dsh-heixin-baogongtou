@@ -1,5 +1,10 @@
 # 黑心包工头（dsh-heixin-baogongtou）—— 智能体进度监控
 
+作者：[ouyangqiusheng](https://github.com/Qthinoyy)（npm：[~ouyangqiusheng](https://www.npmjs.com/~ouyangqiusheng)）· 仓库：[Qthinoyy/dsh-heixin-baogongtou](https://github.com/Qthinoyy/dsh-heixin-baogongtou)
+
+> 本包用的是 npm 上**无 scope 的全局唯一名** `dsh-heixin-baogongtou`（`dsh-foreman`、`dsh-baogongtou` 已被他人占用）。
+> 同作者的其它插件在 [`@ouyangqiusheng`](https://www.npmjs.com/~ouyangqiusheng) scope 下，例如 `@ouyangqiusheng/dsh-browser-control-edge`。
+
 [![npm](https://img.shields.io/npm/v/dsh-heixin-baogongtou)](https://www.npmjs.com/package/dsh-heixin-baogongtou)
 
 ![面板：黑心包工头在盯 5 个 agent](docs/panel-shot.png)

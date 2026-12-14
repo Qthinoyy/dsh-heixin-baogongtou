@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 0.17.6
+
+元数据修正，无代码改动。
+
+- `package.json` 的 `author` 原来是脚手架留下的占位符 `"local"`，改成 `ouyangqiusheng`（附 GitHub 主页），并补 `maintainers`。
+- README 顶部写明作者与 npm scope 的关系：本包用无 scope 的全局唯一名 `dsh-heixin-baogongtou`，
+  同作者的其它插件在 `@ouyangqiusheng` scope 下。
+
 ## 0.17.5
 
 修「面板拖到窗口顶部后卡住、再也拖不动」。
