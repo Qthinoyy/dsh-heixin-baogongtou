@@ -2,6 +2,8 @@
 
 [![npm](https://img.shields.io/npm/v/dsh-heixin-baogongtou)](https://www.npmjs.com/package/dsh-heixin-baogongtou)
 
+![面板：黑心包工头在盯 5 个 agent](docs/panel-shot.png)
+
 ```bash
 npm i -g dsh-heixin-baogongtou   # 或装进 DSH profile
 ```
